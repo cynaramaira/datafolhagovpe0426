@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pesquisa Datafolha – Governo de Pernambuco 2026 | Jamildo</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f5f6fa;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 20px 12px 40px;
+  }
+  .wrap {
+    width: 500px;
+    max-width: 100%;
+    background: #fff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 2px 24px rgba(0,0,0,0.10);
+  }
+  .header {
+    background: #024796;
+    padding: 14px 18px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .header img { height: 26px; object-fit: contain; }
+  .header-logo-fallback {
+    font-weight: 900; font-size: 16px; color: #fff; letter-spacing: -1px;
+  }
+  .header-logo-fallback span { color: #f83d03; }
+  .badge {
+    background: #f83d03; color: #fff;
+    font-size: 9px; font-weight: 700;
+    padding: 3px 9px; border-radius: 20px;
+    text-transform: uppercase; letter-spacing: 0.6px;
+    white-space: nowrap;
+  }
+  .title-block {
+    padding: 14px 18px 10px;
+    border-bottom: 1px solid #eef0f4;
+    text-align: center;
+  }
+  .title-block h1 {
+    font-size: 15px; font-weight: 700;
+    color: #024796; line-height: 1.35;
+  }
+  .title-block p {
+    font-size: 10px; color: #999; margin-top: 4px;
+  }
+  .tabs {
+    display: flex;
+    border-bottom: 2px solid #eef0f4;
+  }
+  .tab {
+    flex: 1; padding: 10px 6px;
+    font-size: 12px; font-weight: 600;
+    text-align: center; cursor: pointer;
+    background: #fff; color: #999;
+    border: none; border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .tab.active { color: #f83d03; border-bottom-color: #f83d03; }
+  .content { padding: 16px 18px 20px; }
+  .section-label {
+    font-size: 9px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1px;
+    color: #f83d03; margin-bottom: 12px;
+  }
+  .candidate-row {
+    display: flex; align-items: center;
+    gap: 10px; margin-bottom: 14px;
+  }
+  .avatar {
+    width: 46px; height: 46px;
+    border-radius: 50%; object-fit: cover;
+    border: 2px solid #eef0f4; flex-shrink: 0;
+    background: #e8edf5;
+  }
+  .cand-info { min-width: 90px; }
+  .cand-name { font-size: 11px; font-weight: 700; color: #1a1a2e; }
+  .cand-party { font-size: 9px; color: #aaa; margin-top: 1px; }
+  .bar-wrap { flex: 1; }
+  .bar-bg {
+    background: #f0f2f7; border-radius: 6px;
+    height: 20px; overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%; border-radius: 6px;
+    display: flex; align-items: center;
+    justify-content: flex-end; padding-right: 7px;
+    font-size: 10px; font-weight: 700; color: #fff;
+    transition: width 0.8s cubic-bezier(.4,0,.2,1);
+    white-space: nowrap;
+  }
+  .bar-pct {
+    font-size: 14px; font-weight: 700;
+    min-width: 40px; text-align: right; flex-shrink: 0;
+  }
+  .divider { border: none; border-top: 1px solid #eef0f4; margin: 12px 0; }
+  .others-row { display: flex; gap: 8px; margin-bottom: 8px; }
+  .other-card {
+    flex: 1; background: #f8f9fc;
+    border-radius: 10px; padding: 10px 8px;
+    text-align: center; border: 1px solid #eef0f4;
+  }
+  .other-card img {
+    width: 36px; height: 36px;
+    border-radius: 50%; object-fit: cover;
+    margin-bottom: 5px; border: 2px solid #eef0f4;
+    display: block; margin-left: auto; margin-right: auto;
+  }
+  .oc-pct { font-size: 17px; font-weight: 700; color: #024796; }
+  .oc-name { font-size: 10px; font-weight: 700; color: #333; margin-top: 2px; }
+  .oc-party { font-size: 9px; color: #bbb; }
+  .misc-row { display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
+  .misc-pill {
+    flex: 1; min-width: 45%; background: #f0f2f7;
+    border-radius: 20px; font-size: 10px;
+    color: #777; padding: 5px 8px; text-align: center;
+  }
+  .misc-pill span { font-weight: 700; color: #444; }
+  .info-box {
+    background: #fff8f5; border-left: 3px solid #f83d03;
+    border-radius: 0 8px 8px 0; padding: 9px 11px;
+    margin-top: 14px; font-size: 10px;
+    color: #5d4037; line-height: 1.6;
+  }
+  .info-box strong { color: #f83d03; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .chart-wrap { position: relative; width: 100%; height: 210px; margin: 14px 0 6px; }
+  .trend-row {
+    display: flex; align-items: center;
+    justify-content: space-between; padding: 10px 12px;
+    border-radius: 10px; margin-bottom: 8px;
+    background: #f8f9fc; border: 1px solid #eef0f4;
+  }
+  .trend-cand { font-size: 12px; font-weight: 700; }
+  .trend-dates { display: flex; gap: 8px; align-items: center; }
+  .trend-item { text-align: center; }
+  .td { font-size: 9px; color: #bbb; }
+  .tv { font-size: 14px; font-weight: 700; }
+  .arrow { font-size: 14px; color: #ccc; }
+  .delta {
+    font-size: 10px; font-weight: 700;
+    padding: 3px 7px; border-radius: 8px;
+    white-space: nowrap;
+  }
+  .delta.up { background: #e8f5e9; color: #2e7d32; }
+  .footer {
+    border-top: 1px solid #eef0f4;
+    padding: 10px 18px;
+    text-align: center;
+    font-size: 9px; color: #bbb; line-height: 1.5;
+  }
+  /* Rejeição bars color */
+  .bar-rej { background: #555 !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <img src="https://jamildo.com/media/uploads/brancologojamildo_6xe6mA0.png"
+         alt="Jamildo"
+         onerror="this.style.display='none';document.getElementById('logo-fb').style.display='block'">
+    <span id="logo-fb" class="header-logo-fallback" style="display:none">jamildo<span>.</span>com</span>
+    <span class="badge">Datafolha • Abr/2026</span>
+  </div>
+
+  <div class="title-block">
+    <h1>Pesquisa Datafolha: Governo de Pernambuco 2026</h1>
+    <p>Datafolha &bull; 1.022 eleitores &bull; 13&ndash;15 abr. &bull; Margem: &plusmn;3 p.p. &bull; Registro: PE-04713/2026</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('estimulado',this)">Estimulado</button>
+    <button class="tab" onclick="switchTab('espontaneo',this)">Espontâneo</button>
+    <button class="tab" onclick="switchTab('rejeicao',this)">Rejeição</button>
+  </div>
+
+  <!-- TAB: ESTIMULADO -->
+  <div id="tab-estimulado" class="tab-content active">
+    <div class="content">
+      <div class="section-label">Cenário estimulado — Abril 2026</div>
+
+      <div class="candidate-row">
+        <img class="avatar" src="joao-campos.jpg" alt="João Campos">
+        <div class="cand-info">
+          <div class="cand-name">João Campos</div>
+          <div class="cand-party">PSB</div>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar-bg">
+            <div class="bar-fill" id="bar-joao" style="width:0%;background:#e53935">50%</div>
+          </div>
+        </div>
+        <div class="bar-pct" style="color:#e53935">50%</div>
+      </div>
+
+      <div class="candidate-row">
+        <img class="avatar" src="raquel-lyra.webp" alt="Raquel Lyra">
+        <div class="cand-info">
+          <div class="cand-name">Raquel Lyra</div>
+          <div class="cand-party">PSD</div>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar-bg">
+            <div class="bar-fill" id="bar-raquel" style="width:0%;background:#024796">38%</div>
+          </div>
+        </div>
+        <div class="bar-pct" style="color:#024796">38%</div>
+      </div>
+
+      <hr class="divider">
+      <div class="section-label" style="margin-bottom:10px">Outros nomes</div>
+      <div class="others-row">
+        <div class="other-card">
+          <img src="eduardo-moura.jpeg" alt="Eduardo Moura">
+          <div class="oc-pct">3%</div>
+          <div class="oc-name">Eduardo Moura</div>
+          <div class="oc-party">Novo</div>
+        </div>
+        <div class="other-card">
+          <img src="ivan-moraes.jpeg" alt="Ivan Moraes">
+          <div class="oc-pct">1%</div>
+          <div class="oc-name">Ivan Moraes</div>
+          <div class="oc-party">PSOL</div>
+        </div>
+      </div>
+
+      <div class="info-box">
+        João Campos lidera com 12 pontos de vantagem sobre Raquel Lyra. O socialista subiu de 47% para 50% desde fevereiro, enquanto a governadora oscilou positivamente três pontos no período.
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: ESPONTÂNEO -->
+  <div id="tab-espontaneo" class="tab-content">
+    <div class="content">
+      <div class="section-label">Cenário espontâneo — Abril 2026</div>
+      
+      <div class="candidate-row">
+        <img class="avatar" src="raquel-lyra.webp" alt="Raquel Lyra">
+        <div class="cand-info">
+          <div class="cand-name">Raquel Lyra</div>
+          <div class="cand-party">PSD</div>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar-bg">
+            <div class="bar-fill" id="esb-raquel" style="width:0%;background:#024796">28%</div>
+          </div>
+        </div>
+        <div class="bar-pct" style="color:#024796">28%</div>
+      </div>
+
+      <div class="candidate-row">
+        <img class="avatar" src="joao-campos.jpg" alt="João Campos">
+        <div class="cand-info">
+          <div class="cand-name">João Campos</div>
+          <div class="cand-party">PSB</div>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar-bg">
+            <div class="bar-fill" id="esb-joao" style="width:0%;background:#e53935">26%</div>
+          </div>
+        </div>
+        <div class="bar-pct" style="color:#e53935">26%</div>
+      </div>
+
+      <div class="section-label" style="margin-top:15px; font-size: 8px;">Outras citações</div>
+      <div class="misc-row">
+        <div class="misc-pill">Victor Marques <span>3%</span></div>
+        <div class="misc-pill">Filho de Eduardo <span>2%</span></div>
+        <div class="misc-pill">Eduardo Campos <span>1%</span></div>
+        <div class="misc-pill">NS/NR <span>36%</span></div>
+      </div>
+
+      <div class="info-box" style="margin-top:14px">
+        Raquel Lyra aparece numericamente à frente na espontânea. Essa situação é comum para gestores que ocupam o cargo. O índice de indecisos permanece elevado, atingindo 36%.
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: REJEIÇÃO -->
+  <div id="tab-rejeicao" class="tab-content">
+    <div class="content">
+      <div class="section-label">Em quem não votaria de jeito nenhum</div>
+
+      <div class="candidate-row">
+        <div class="cand-info">
+          <div class="cand-name">Ivan Moraes</div>
+          <div class="cand-party">PSOL</div>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar-bg">
+            <div class="bar-fill bar-rej" id="rej-ivan" style="width:0%;">39%</div>
+          </div>
+        </div>
+        <div class="bar-pct">39%</div>
+      </div>
+
+      <div class="candidate-row">
+        <div class="cand-info">
+          <div class="cand-name">João Campos</div>
+          <div class="cand-party">PSB</div>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar-bg">
+            <div class="bar-fill bar-rej" id="rej-joao" style="width:0%;">39%</div>
+          </div>
+        </div>
+        <div class="bar-pct">39%</div>
+      </div>
+
+      <div class="candidate-row">
+        <div class="cand-info">
+          <div class="cand-name">Raquel Lyra</div>
+          <div class="cand-party">PSD</div>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar-bg">
+            <div class="bar-fill bar-rej" id="rej-raquel" style="width:0%;">29%</div>
+          </div>
+        </div>
+        <div class="bar-pct">29%</div>
+      </div>
+
+      <div class="info-box" style="margin-top:14px">
+        Ivan Moraes e João Campos empatam tecnicamente na liderança da rejeição. A governadora Raquel Lyra possui o menor índice de resistência entre os principais nomes, com 29%.
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Fonte: Datafolha &bull; PE-04713/2026 &bull; Coleta 13&ndash;15 abr/2026 &bull; 1.022 entrevistados &bull; Contratante: Rede Nordeste &bull; IC 95%
+  </div>
+</div>
+
+<script>
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'espontaneo') animEsp();
+  if (id === 'rejeicao') animRej();
+}
+
+function animBar(id, pct, max) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  setTimeout(function() { el.style.width = (pct / max * 100).toFixed(1) + '%'; }, 80);
+}
+
+window.addEventListener('load', function() {
+  animBar('bar-joao', 50, 55);
+  animBar('bar-raquel', 38, 55);
+});
+
+function animEsp() {
+  animBar('esb-raquel', 28, 40);
+  animBar('esb-joao', 26, 40);
+}
+
+function animRej() {
+  animBar('rej-ivan', 39, 45);
+  animBar('rej-joao', 39, 45);
+  animBar('rej-raquel', 29, 45);
+}
+</script>
+</body>
+</html>
